@@ -1,4 +1,29 @@
-# 夸克网盘自动签到
+# 自动签到脚本合集
+
+个人用的签到 / 提醒脚本统一放这里，一个仓库管到底，青龙面板定时从本仓库拉取。
+
+| 模块 | 说明 | 调度 |
+|---|---|---|
+| [`workbuddy/`](workbuddy/) | WorkBuddy 每日签到 + 早晚提醒，推微信 / 钉钉 | 青龙 `ql repo` 自动拉取 |
+| [`checkIn_Quark.py`](checkIn_Quark.py) | 夸克网盘自动签到领空间 | GitHub Actions |
+
+> 两个模块相互独立，互不依赖。`workbuddy/` 里的脚本**不含任何密钥**，全部读青龙环境变量。
+
+---
+
+# 一、WorkBuddy 签到
+
+见 [`workbuddy/README.md`](workbuddy/README.md)。一句话：青龙里加一条
+
+```
+ql repo https://github.com/b1ncoder/b1n-auto-scripts.git "^workbuddy/" "" "" "main"
+```
+
+以后改这边代码，青龙下次定时（默认每天 06:05）自动同步，或手动跑一次该任务立即生效。
+
+---
+
+# 二、夸克网盘自动签到
 
 通过 GitHub Actions 定时运行夸克网盘签到脚本。支持单账号、多账号，以及旧版参数格式和新版完整签到 URL 格式。
 
