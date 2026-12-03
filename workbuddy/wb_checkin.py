@@ -252,14 +252,31 @@ def push_wechat(title, desp):
     req = urllib.request.Request(
         SCT_API % key, data=data, method="POST",
         headers={"Content-Type": "application/x-www-form-urlencoded"})
+    body = ""
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            obj = json.loads(r.read().decode("utf-8", "ignore"))
+            body = r.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        # Server酱 把业务错误也放在 HTTP 400 + 响应体里，必须读 body 才能分辨
+        body = e.read().decode("utf-8", "ignore")
+        try:
+            obj = json.loads(body)
+        except Exception:
+            obj = {}
+        if str(obj.get("code")) == "40001":
+            log("[!] 微信通知今日额度已用完（免费 5 条/天，次日 0 点重置），本条改走钉钉")
+        else:
+            log("[!] 微信通知发送失败：HTTP %s %s" % (e.code, (obj or body[:150])))
+        return False
     except Exception as e:
         log("[!] 微信通知发送失败：%s" % e)
         return False
+    try:
+        obj = json.loads(body)
+    except Exception:
+        obj = {}
     if obj.get("code") != 0:
-        log("[!] 微信通知被拒：%s" % obj)
+        log("[!] 微信通知被拒：%s" % (obj or body[:150]))
         return False
     log("[i] 微信通知已发送（pushid=%s）" % (obj.get("data") or {}).get("pushid"))
     return True
